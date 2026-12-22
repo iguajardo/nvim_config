@@ -1,25 +1,24 @@
 return {
   {
     "nvim-telescope/telescope.nvim",
+    version = "*",
     dependencies = {
+      "nvim-lua/plenary.nvim",
+      "nvim-telescope/telescope-ui-select.nvim",
       {
         "nvim-telescope/telescope-live-grep-args.nvim",
-        -- This will not install any breaking changes.
-        -- For major updates, this must be adjusted manually.
-        version = "^1.0.0",
       },
     },
-    tag = "0.1.8",
     config = function()
       local telescope = require("telescope")
       local builtin = require("telescope.builtin")
+      local actions = require("telescope.actions")
 
-      -- first setup telescope
       telescope.setup({
         pickers = {
           find_files = {
             hidden = true,
-          }
+          },
         },
         defaults = {
           file_ignore_patterns = { ".git/", "node_modules" },
@@ -27,14 +26,26 @@ return {
           path_display = { "filename_first", "smart" },
           mappings = {
             n = {
-              ['<c-d>'] = require('telescope.actions').delete_buffer,
-            }, -- n
+              ["<c-d>"] = actions.delete_buffer,
+            },
             i = {
-              ['<c-d>'] = require('telescope.actions').delete_buffer
-            } -- i
-          }
+              ["<c-d>"] = actions.delete_buffer,
+            },
+          },
+        },
+        extensions = {
+          ["ui-select"] = {
+            require("telescope.themes").get_dropdown({}),
+          },
         },
       })
+
+      -- load extensions after setup and before mapping them
+      telescope.load_extension("live_grep_args")
+      telescope.load_extension("git_worktree")
+      telescope.load_extension("ui-select")
+
+      local silent = { silent = true }
       vim.keymap.set("n", "<leader>pf", builtin.find_files)
       -- vim.keymap.set("n", "<leader>fg", builtin.live_grep)
       vim.keymap.set("n", "<leader>pb", builtin.buffers)
@@ -45,26 +56,6 @@ return {
       vim.keymap.set("n", "<leader>pR", telescope.extensions.git_worktree.create_git_worktree, silent)
       vim.keymap.set("n", "<leader>pm", builtin.marks, silent)
       vim.keymap.set("n", "<leader>px", builtin.registers, silent)
-
-      -- then load the extension
-      telescope.load_extension("live_grep_args")
-
-      -- -- git_worktree
-      -- require('git-worktree').setup()
-      telescope.load_extension("git_worktree")
-    end,
-  },
-  {
-    "nvim-telescope/telescope-ui-select.nvim",
-    config = function()
-      require("telescope").setup({
-        extensions = {
-          ["ui-select"] = {
-            require("telescope.themes").get_dropdown({}),
-          },
-        },
-      })
-      require("telescope").load_extension("ui-select")
     end,
   },
 }
