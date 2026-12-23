@@ -11,13 +11,17 @@ vim.wo.number = true
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
 
+vim.opt.termguicolors = true
+
+-- active startup theme: "catppuccin-macchiato" or "gray" (your custom colors/gray.vim)
+vim.g.active_colorscheme = "catppuccin-macchiato"
+
 -- custom theme
 vim.cmd.colorscheme "gray"
 
 vim.opt.swapfile = false
 vim.opt.undodir = os.getenv("HOME") .. "/.vim/undodir"
 vim.opt.undofile = true
-vim.opt.termguicolors = true
 vim.opt.scrolloff = 8
 
 vim.opt.showtabline = 0
